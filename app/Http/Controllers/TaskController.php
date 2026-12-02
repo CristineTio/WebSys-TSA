@@ -7,6 +7,7 @@ use App\Models\Task;
 use App\Models\User;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Mail;
 
 class TaskController extends Controller
@@ -46,11 +47,11 @@ class TaskController extends Controller
 
     // Profile Page (/profile) - Display the single user record
     public function profile()
-    {
-        $user = User::first();
+{
+    $user = Auth::user() ?? User::first();
 
-        return view('profile', compact('user'));
-    }
+    return view('profile', compact('user'));
+}
 
     // About Page (/about) - Static developer info
     public function about()
