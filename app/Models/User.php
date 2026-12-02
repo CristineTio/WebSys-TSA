@@ -10,8 +10,14 @@ class User extends Authenticatable
     use HasFactory;
 
     protected $fillable = [
-        'username',
-        'full_name',
-        'email',
-    ];
+    'full_name',
+    'username',
+    'email',
+    'password',
+];
+
+public function getNameAttribute(): string
+{
+    return $this->full_name ?? $this->username ?? 'User';
+}
 }

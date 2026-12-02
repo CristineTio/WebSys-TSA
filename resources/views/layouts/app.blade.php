@@ -19,14 +19,33 @@
     </style>
 </head>
 <body>
-    <nav>
+<nav style="display: flex; justify-content: space-between; align-items: center;">
+    <div>
         <a href="{{ route('welcome') }}">Welcome (Today)</a>
         <a href="{{ route('tasks') }}">All Tasks</a>
         <a href="{{ route('profile') }}">Profile</a>
         <a href="{{ route('about') }}">About</a>
-    </nav>
+    </div>
 
+    <div>
+        @auth
+            <span style="margin-right: 12px; color: #6b7280; font-size: 14px;">{{ Auth::user()->name }}</span>
+            <form method="POST" action="{{ route('logout') }}" style="display: inline;">
+                @csrf
+                <button type="submit" style="background: none; border: none; color: #dc2626; cursor: pointer; font-size: 14px; font-weight: 500;">Log Out</button>
+            </form>
+        @else
+            <a href="{{ route('login') }}" style="margin-right: 12px;">Log In</a>
+            <a href="{{ route('register') }}">Register</a>
+        @endauth
+    </div>
+</nav>
     <main>
+        @if (session('success'))
+    <div style="background-color: #dcfce7; color: #166534; padding: 10px 14px; border-radius: 6px; margin-bottom: 16px; font-size: 14px;">
+        {{ session('success') }}
+    </div>
+@endif
         @yield('content')
     </main>
 </body>

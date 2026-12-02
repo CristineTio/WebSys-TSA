@@ -23,14 +23,26 @@ class TaskController extends Controller
 }
 
     // Task List Page (/tasks) - Active tasks ordered by date
-    public function index()
-    {
-        $tasks = Task::where('is_archived', false)
-            ->orderBy('task_date', 'asc')
-            ->get();
+    public function index(Request $request)
+{
+    $sort = $request->query('sort', 'date_asc');
 
-        return view('tasks', compact('tasks'));
-    }
+    $query = Task::where('is_archived', false);
+
+    match ($sort) {
+        'date_desc'  => $query->orderBy('task_date', 'desc'),
+        'title_asc'  => $query->orderBy('title', 'asc'),
+        'title_desc' => $query->orderBy('title', 'desc'),
+        'added_desc' => $query->orderBy('created_at', 'desc'),
+        'added_asc'  => $query->orderBy('created_at', 'asc'),
+        'status'     => $query->orderBy('status', 'asc')->orderBy('task_date', 'asc'),
+        default      => $query->orderBy('task_date', 'asc'), // 'date_asc'
+    };
+
+    $tasks = $query->get();
+
+    return view('tasks', compact('tasks', 'sort'));
+}
 
     // Profile Page (/profile) - Display the single user record
     public function profile()
@@ -63,7 +75,7 @@ class TaskController extends Controller
 
         Task::create($validated);
 
-        return redirect()->route('tasks.index')->with('success', 'Task created successfully.');
+        return redirect()->route('tasks')->with('success', 'Task created successfully.');
     }
 
     // Edit Task Form (/tasks/{task}/edit)
@@ -92,7 +104,7 @@ class TaskController extends Controller
             Mail::to($recipient)->send(new TaskCompletedMail($task));
         }
 
-        return redirect()->route('tasks.index')->with('success', 'Task updated successfully.');
+        return redirect()->route('tasks')->with('success', 'Task updated successfully.');
     }
 
     // Soft Delete / Archive Task (DELETE /tasks/{task})
@@ -100,6 +112,6 @@ class TaskController extends Controller
     {
         $task->update(['is_archived' => true]);
 
-        return redirect()->route('tasks.index')->with('success', 'Task archived successfully.');
+        return redirect()->route('tasks')->with('success', 'Task archived successfully.');
     }
 }

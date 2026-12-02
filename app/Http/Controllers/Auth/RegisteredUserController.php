@@ -37,10 +37,11 @@ class RegisteredUserController extends Controller
         ]);
 
         $user = User::create([
-            'name' => $request->name,
-            'email' => $request->email,
-            'password' => Hash::make($request->password),
-        ]);
+    'full_name' => $request->name,
+    'username'  => strtolower(str_replace(' ', '', $request->name)) . rand(10, 99),
+    'email'     => $request->email,
+    'password'  => Hash::make($request->password),
+]);
 
         event(new Registered($user));
 
