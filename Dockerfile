@@ -9,18 +9,16 @@ COPY vite.config.js ./
 COPY resources ./resources
 RUN npm run build
 
-FROM php:8.5-cli
+FROM php:8.4-cli-bookworm
 
-RUN apt-get update && apt-get install -y \
-    curl \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
     git \
     libicu-dev \
     libpq-dev \
-    libxml2-dev \
     libzip-dev \
     unzip \
-    zip \
-    && docker-php-ext-install intl mbstring pdo_pgsql pgsql xml zip \
+    && docker-php-ext-install intl mbstring pdo_pgsql pgsql zip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
