@@ -9,13 +9,22 @@ COPY vite.config.js ./
 COPY resources ./resources
 RUN npm run build
 
-FROM php:8.4-cli-alpine
+FROM php:8.4-cli-bookworm
 
-RUN set -eux; \
-    apk add --no-cache bash ca-certificates git icu-libs libpq libzip unzip; \
-    apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libpq-dev libzip-dev; \
-    docker-php-ext-install -j"$(nproc)" intl mbstring pdo_pgsql pgsql zip; \
-    apk del .build-deps
+RUN apt-get update && apt-get install -y --no-install-recommends \
+    ca-certificates \
+    git \
+    libicu-dev \
+    libonig-dev \
+    libpq-dev \
+    libsqlite3-dev \
+    libxml2-dev \
+    libzip-dev \
+    unzip \
+    zip \
+    && docker-php-ext-install -j"$(nproc)" bcmath intl mbstring pdo_pgsql pdo_sqlite pgsql sqlite3 xml zip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
@@ -23,11 +32,13 @@ WORKDIR /app
 
 COPY . .
 COPY --from=assets /app/public/build ./public/build
-
-RUN composer install --no-dev --optimize-autoloader --no-interaction \
+COPY docker-entrypoint.sh /usr/local/bin/docker-entrypoint
+RUN chmod +x /usr/local/bin/docker-entrypoint \
+    && composer install --no-dev --optimize-autoloader --no-interaction \
     && php artisan package:discover --ansi \
-    && php artisan config:clear
+    && php artisan config:clear \
+    && mkdir -p /app/database
 
 EXPOSE 10000
 
-CMD ["sh", "-c", "php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
+ENTRYPOINT ["docker-entrypoint"]
