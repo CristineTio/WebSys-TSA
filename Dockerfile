@@ -5,7 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci
 
-COPY vite.config.js ./
+COPY vite.config.js tailwind.config.js postcss.config.js ./
 COPY resources ./resources
 RUN npm run build
 
@@ -39,7 +39,13 @@ RUN chmod +x /usr/local/bin/docker-entrypoint \
     && composer install --no-dev --optimize-autoloader --no-interaction \
     && php artisan package:discover --ansi \
     && php artisan config:clear \
-    && mkdir -p /app/database
+    && mkdir -p /app/database \
+        /app/storage/framework/cache/data \
+        /app/storage/framework/sessions \
+        /app/storage/framework/views \
+        /app/storage/logs \
+        /app/bootstrap/cache \
+    && chmod -R 775 /app/storage /app/bootstrap/cache /app/database
 
 EXPOSE 10000
 

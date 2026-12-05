@@ -14,44 +14,44 @@ class TaskController extends Controller
 {
     // Welcome Page (/) - Only today's active (non-archived) tasks
     public function welcome()
-{
-    $today = Carbon::today()->toDateString();
-    $tasks = Task::where('is_archived', false)
-        ->whereDate('task_date', $today)
-        ->get();
+    {
+        $today = Carbon::today()->toDateString();
+        $tasks = Task::where('is_archived', false)
+            ->whereDate('task_date', $today)
+            ->get();
 
-    return view('welcome', compact('tasks', 'today'));
-}
+        return view('welcome', compact('tasks', 'today'));
+    }
 
     // Task List Page (/tasks) - Active tasks ordered by date
     public function index(Request $request)
-{
-    $sort = $request->query('sort', 'date_asc');
+    {
+        $sort = $request->query('sort', 'date_asc');
 
-    $query = Task::where('is_archived', false);
+        $query = Task::where('is_archived', false);
 
-    match ($sort) {
-        'date_desc'  => $query->orderBy('task_date', 'desc'),
-        'title_asc'  => $query->orderBy('title', 'asc'),
-        'title_desc' => $query->orderBy('title', 'desc'),
-        'added_desc' => $query->orderBy('created_at', 'desc'),
-        'added_asc'  => $query->orderBy('created_at', 'asc'),
-        'status'     => $query->orderBy('status', 'asc')->orderBy('task_date', 'asc'),
-        default      => $query->orderBy('task_date', 'asc'), // 'date_asc'
-    };
+        match ($sort) {
+            'date_desc' => $query->orderBy('task_date', 'desc'),
+            'title_asc' => $query->orderBy('title', 'asc'),
+            'title_desc' => $query->orderBy('title', 'desc'),
+            'added_desc' => $query->orderBy('created_at', 'desc'),
+            'added_asc' => $query->orderBy('created_at', 'asc'),
+            'status' => $query->orderBy('status', 'asc')->orderBy('task_date', 'asc'),
+            default => $query->orderBy('task_date', 'asc'), // 'date_asc'
+        };
 
-    $tasks = $query->get();
+        $tasks = $query->get();
 
-    return view('tasks', compact('tasks', 'sort'));
-}
+        return view('tasks', compact('tasks', 'sort'));
+    }
 
     // Profile Page (/profile) - Display the single user record
     public function profile()
-{
-    $user = Auth::user() ?? User::first();
+    {
+        $user = Auth::user() ?? User::first();
 
-    return view('profile', compact('user'));
-}
+        return view('profile', compact('user'));
+    }
 
     // About Page (/about) - Static developer info
     public function about()
@@ -69,9 +69,9 @@ class TaskController extends Controller
     public function store(Request $request)
     {
         $validated = $request->validate([
-            'title'     => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'task_date' => 'required|date',
-            'status'    => 'required|in:pending,done',
+            'status' => 'required|in:pending,done',
         ]);
 
         Task::create($validated);
@@ -89,9 +89,9 @@ class TaskController extends Controller
     public function update(Request $request, Task $task)
     {
         $validated = $request->validate([
-            'title'     => 'required|string|max:255',
+            'title' => 'required|string|max:255',
             'task_date' => 'required|date',
-            'status'    => 'required|in:pending,done',
+            'status' => 'required|in:pending,done',
         ]);
 
         // Capture status BEFORE updating
@@ -101,8 +101,10 @@ class TaskController extends Controller
 
         // Send email ONLY if it was not already 'done' and is now 'done'
         if (! $wasDone && $task->status === 'done') {
-            $recipient = env('TASK_NOTIFICATION_EMAIL', 'admin@tasksfortoday.test');
-            Mail::to($recipient)->send(new TaskCompletedMail($task));
+            $recipient = config('mail.task_notification_email', 'admin@tasksfortoday.test');
+            if ($recipient) {
+                Mail::to($recipient)->send(new TaskCompletedMail($task));
+            }
         }
 
         return redirect()->route('tasks')->with('success', 'Task updated successfully.');

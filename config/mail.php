@@ -115,4 +115,6 @@ return [
         'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'Laravel')),
     ],
 
+    'task_notification_email' => env('TASK_NOTIFICATION_EMAIL', 'admin@tasksfortoday.test'),
+
 ];

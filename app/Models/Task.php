@@ -13,5 +13,16 @@ class Task extends Model
         'title',
         'status',
         'task_date',
+        'is_archived',
     ];
+
+    /**
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'is_archived' => 'boolean',
+        ];
+    }
 }

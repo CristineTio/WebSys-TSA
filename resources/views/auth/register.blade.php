@@ -4,7 +4,7 @@
 
         <!-- Name -->
         <div>
-            <x-input-label for="full_name" :value="__('full_name')" />
+            <x-input-label for="full_name" :value="__('Full Name')" />
             <x-text-input id="full_name" class="block mt-1 w-full" type="text" name="full_name" :value="old('full_name')" required autofocus autocomplete="full_name" />
             <x-input-error :messages="$errors->get('full_name')" class="mt-2" />
         </div>

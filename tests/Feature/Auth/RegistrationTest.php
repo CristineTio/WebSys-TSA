@@ -28,4 +28,21 @@ class RegistrationTest extends TestCase
         $this->assertAuthenticated();
         $response->assertRedirect(route('dashboard', absolute: false));
     }
+
+    public function test_new_users_can_register_using_full_name_field(): void
+    {
+        $response = $this->post('/register', [
+            'full_name' => 'Cristine Tio',
+            'email' => 'cristine@example.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+        ]);
+
+        $this->assertAuthenticated();
+        $this->assertDatabaseHas('users', [
+            'full_name' => 'Cristine Tio',
+            'email' => 'cristine@example.com',
+        ]);
+        $response->assertRedirect(route('dashboard', absolute: false));
+    }
 }
