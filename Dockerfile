@@ -11,19 +11,11 @@ RUN npm run build
 
 FROM php:8.4-cli-alpine
 
-RUN apk add --no-cache \
-    ca-certificates \
-    git \
-    icu-dev \
-    postgresql-dev \
-    libzip-dev \
-    autoconf \
-    gcc \
-    g++ \
-    make \
-    musl-dev \
-    unzip \
-    && docker-php-ext-install intl mbstring pdo_pgsql pgsql zip
+RUN set -eux; \
+    apk add --no-cache bash ca-certificates git icu-libs libpq libzip unzip; \
+    apk add --no-cache --virtual .build-deps $PHPIZE_DEPS icu-dev libpq-dev libzip-dev; \
+    docker-php-ext-install -j"$(nproc)" intl mbstring pdo_pgsql pgsql zip; \
+    apk del .build-deps
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
