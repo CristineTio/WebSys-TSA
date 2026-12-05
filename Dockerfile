@@ -9,18 +9,20 @@ COPY vite.config.js ./
 COPY resources ./resources
 RUN npm run build
 
-FROM php:8.4-cli-bookworm
+FROM php:8.4-cli-alpine
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
+RUN apk add --no-cache \
     ca-certificates \
     git \
-    libicu-dev \
+    icu-dev \
     libpq-dev \
     libzip-dev \
+    autoconf \
+    g++ \
+    make \
     unzip \
     && docker-php-ext-install intl mbstring pdo_pgsql pgsql zip \
-    && apt-get clean \
-    && rm -rf /var/lib/apt/lists/*
+    && apk del autoconf g++ make
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
