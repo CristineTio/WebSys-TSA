@@ -1,0 +1,39 @@
+FROM node:22-alpine AS assets
+
+WORKDIR /app
+
+COPY package*.json ./
+RUN npm ci
+
+COPY vite.config.js ./
+COPY resources ./resources
+RUN npm run build
+
+FROM php:8.3-cli
+
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    libicu-dev \
+    libpq-dev \
+    libzip-dev \
+    unzip \
+    zip \
+    && docker-php-ext-install intl pdo_pgsql pgsql zip \
+    && apt-get clean \
+    && rm -rf /var/lib/apt/lists/*
+
+COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
+
+WORKDIR /app
+
+COPY . .
+COPY --from=assets /app/public/build ./public/build
+
+RUN composer install --no-dev --optimize-autoloader --no-interaction \
+    && php artisan package:discover --ansi \
+    && php artisan config:clear
+
+EXPOSE 10000
+
+CMD ["sh", "-c", "php artisan migrate --force && php artisan config:cache && php artisan route:cache && php artisan view:cache && php artisan serve --host=0.0.0.0 --port=${PORT:-10000}"]
