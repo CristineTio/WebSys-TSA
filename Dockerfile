@@ -11,18 +11,16 @@ RUN npm run build
 
 FROM php:8.4-cli-bookworm
 
-RUN apt-get update && apt-get install -y --no-install-recommends \
-    ca-certificates \
-    git \
-    libicu-dev \
-    libonig-dev \
-    libpq-dev \
-    libsqlite3-dev \
-    libxml2-dev \
-    libzip-dev \
-    unzip \
-    zip \
-    && docker-php-ext-install -j"$(nproc)" bcmath intl mbstring pdo_pgsql pdo_sqlite pgsql sqlite3 xml zip \
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends \
+        ca-certificates \
+        git \
+        libicu-dev \
+        libpq-dev \
+        libsqlite3-dev \
+        libzip-dev \
+        unzip \
+    && docker-php-ext-install -j"$(nproc)" intl mbstring pdo_pgsql pdo_sqlite pgsql sqlite3 zip \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
