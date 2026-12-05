@@ -23,8 +23,7 @@ RUN apk add --no-cache \
     make \
     musl-dev \
     unzip \
-    && docker-php-ext-install intl mbstring pdo_pgsql pgsql zip \
-    && apk del autoconf gcc g++ make musl-dev
+    && docker-php-ext-install intl mbstring pdo_pgsql pgsql zip
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
 
